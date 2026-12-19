@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- The scanner core: a plain library (no ModContext, no game running) that reads mods.cfg, the mod folders and the data files read-only and
+       works out conflicts and mods that cannot load. It uses MeitouClient's own data readers (Meitou.Data, Meitou.Core), the same code the
+       game loads mods with. The game mod compiles these sources into its own DLL; the command-line scan and the tests reference this project. -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>DrFeelgood.Core</AssemblyName>
+    <RootNamespace>DrFeelgood.Core</RootNamespace>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <!-- The installed release whose readers the tools run with; override with -p:MeitouGameDir=... -->
+    <MeitouGameDir Condition="'$(MeitouGameDir)' == ''">$(HOME)/.local/share/Meitou/versions/0.33.0</MeitouGameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="Meitou.Core" HintPath="$(MeitouGameDir)/Meitou.Core.dll" />
+    <Reference Include="Meitou.Data" HintPath="$(MeitouGameDir)/Meitou.Data.dll" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,28 @@
+# Build output
+bin/
+obj/
+out/
+*.user
+.vs/
+.vscode/
+.idea/
+
+# Scratch and backup files
+*.bak
+*.orig
+*.tmp
+*~
+backup*/
+scratch*/
+
+# Never in this repository: the game client, Kenshi or Workshop folders, scan reports
+MeitouClient/
+mods/
+workshop/
+Dr Feelgood report.*
+rules.json
+rules.example.json
+
+# Other mods' .mod files (only this mod's own record-free one is kept)
+*.mod
+!Dr Feelgood.mod

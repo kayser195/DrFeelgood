@@ -1,0 +1,68 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- MeitouClient code mod (MeitouClient docs/modding.md "Writing a mod"): a class library on the game's runtime, referencing the game's assemblies
+       without copying them. It compiles the scanner core (src/Core, a plain library the command-line scan and the tests also use) and the game
+       side (src/Mod: the Mod Settings page, the background scan, the cache and the reports) into one DLL. The Release output folder is the mod
+       folder: copy bin/Release/Dr Feelgood/ to <Kenshi>/mods/Dr Feelgood/ (DrFeelgood.dll, meitou.json, Dr Feelgood.mod, README.md). -->
+
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <AssemblyName>DrFeelgood</AssemblyName>
+    <RootNamespace>DrFeelgood</RootNamespace>
+    <Version>2.2.1</Version>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <!-- The game loads one copy of each game assembly; nothing but the mod's own DLL belongs in the mod folder. -->
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <GenerateDependencyFile>false</GenerateDependencyFile>
+    <DebugType>embedded</DebugType>
+  </PropertyGroup>
+
+  <!-- Release output goes straight into a folder named like the mod. -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Release'">
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <OutputPath>bin/Release/Dr Feelgood/</OutputPath>
+  </PropertyGroup>
+
+  <!-- The command-line scan, the tests and the core's own project build on their own. -->
+  <ItemGroup>
+    <Compile Remove="tools/**;tests/**;src/Core/bin/**;src/Core/obj/**" />
+    <None Remove="tools/**;tests/**;src/Core/bin/**;src/Core/obj/**" />
+  </ItemGroup>
+
+  <!-- Default: the reference package of the installed release (0.33.0), public API only. -->
+  <ItemGroup Condition="'$(MeitouGameDir)' == ''">
+    <PackageReference Include="Meitou.References" Version="0.33.0" />
+  </ItemGroup>
+
+  <!-- Alternative: build against an installed MeitouClient release folder, e.g. -p:MeitouGameDir=$HOME/.local/share/Meitou/versions/0.33.0 -->
+  <ItemGroup Condition="'$(MeitouGameDir)' != ''">
+    <Reference Include="MeitouClient" HintPath="$(MeitouGameDir)/MeitouClient.dll" Private="false" />
+    <Reference Include="Meitou.Simulation" HintPath="$(MeitouGameDir)/Meitou.Simulation.dll" Private="false" />
+    <Reference Include="Meitou.Core" HintPath="$(MeitouGameDir)/Meitou.Core.dll" Private="false" />
+    <Reference Include="Meitou.Data" HintPath="$(MeitouGameDir)/Meitou.Data.dll" Private="false" />
+  </ItemGroup>
+
+  <!-- The manifest, the record-free data mod that puts the mod in the launcher's list and mods.cfg, and the player's README. No .info: FCS
+       writes it at the first upload. -->
+  <ItemGroup>
+    <None Include="meitou.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Dr Feelgood.mod" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <!-- The .mod must be a real FCS file (type 16 or 17 header, 0 records): MeitouClient refuses one shorter than its 4-byte file type or of a type
+       outside 8..17. -->
+  <Target Name="CheckPlaceholderMod" BeforeTargets="CopyFilesToOutputDirectory">
+    <PropertyGroup>
+      <_PlaceholderMod>$(MSBuildProjectDirectory)/Dr Feelgood.mod</_PlaceholderMod>
+      <_PlaceholderModSize Condition="Exists('$(_PlaceholderMod)')">$([System.IO.File]::ReadAllText('$(_PlaceholderMod)').Length)</_PlaceholderModSize>
+    </PropertyGroup>
+    <Error Condition="'$(_PlaceholderModSize)' == '' Or $(_PlaceholderModSize) &lt; 32"
+           Text="Dr Feelgood.mod is missing or too short ($(_PlaceholderModSize) characters): it must be an FCS type 16/17 header with 0 records." />
+  </Target>
+
+</Project>

@@ -1,0 +1,8 @@
+{
+  "id": "DrFeelgood",
+  "apiVersion": 9,
+  "version": "2.2.1",
+  "assemblies": ["DrFeelgood.dll"],
+  "entry": "DrFeelgood.DrFeelgoodMod",
+  "gameVersion": ">=0.33.0"
+}

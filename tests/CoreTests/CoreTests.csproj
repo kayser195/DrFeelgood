@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Scanner tests: a console runner (no test framework, nothing to download), exit code = failed checks. Each test builds a small made-up
+       Kenshi install (a tiny gamedata.base, made-up .mod files, mods.cfg, a Workshop folder) in a temporary folder with MeitouClient's own
+       FcsWriter, scans it and checks the findings. Needs no game install. -->
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <MeitouGameDir Condition="'$(MeitouGameDir)' == ''">$(HOME)/.local/share/Meitou/versions/0.33.0</MeitouGameDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Core/DrFeelgood.Core.csproj" />
+    <Reference Include="Meitou.Core" HintPath="$(MeitouGameDir)/Meitou.Core.dll" />
+    <Reference Include="Meitou.Data" HintPath="$(MeitouGameDir)/Meitou.Data.dll" />
+    <Reference Include="Meitou.Simulation" HintPath="$(MeitouGameDir)/Meitou.Simulation.dll" />
+    <!-- The game page and its view of a result (the page's rows are read through a stand-in for the scan runner). -->
+    <Compile Include="../../src/Mod/Snapshot.cs;../../src/Mod/Lines.cs;../../src/Mod/IScanView.cs;../../src/Mod/Page.cs" Link="Mod/%(Filename).cs" />
+  </ItemGroup>
+
+</Project>
